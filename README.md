@@ -14,15 +14,16 @@ pip install -r requirements.txt
 ```
 
 ## 🛠️ Estructura del Proyecto
-- `src/`: Código fuente del tutorial.
-- `scripts/`: Scripts SQL para la base de datos.
-- `docs/`: Documentación detallada.
+- `src/core/`: Gestión de infraestructura (Conexión Singleton).
+- `src/monitoring/`: Lógica de negocio para detección de interbloqueos.
+- `src/utils/`: Utilidades transversales (Logging centralizado).
+- `main.py`: Orquestador principal del monitor.
 
-## 📚 Temas Cubiertos
-1. Conexión a Oracle con `python-oracledb`.
-2. Ejecución de procedimientos almacenados.
-3. Manejo de cursores y tipos complejos.
-4. Optimización de rendimiento.
+## 📚 Funcionalidades Implementadas
+1. **Conexión Robusta**: Patrón Singleton con salud de conexión dinámica.
+2. **Detección de Deadlocks**: Consulta proactiva a `V$SESSION` y `V$LOCK` para identificar bloqueos de sesiones.
+3. **Logging Senior**: Reportes en consola con niveles de severidad y marcas de tiempo.
+4. **Seguridad**: Gestión de credenciales mediante variables de entorno (.env).
 
 ---
 Desarrollado con ❤️ para la comunidad de desarrolladores.

@@ -1,47 +1,37 @@
-import oracledb
-import os
-from dotenv import load_dotenv
+import time
+from src.core.connection import OracleConnectionManager
+from src.monitoring.deadlock_detector import DeadlockDetector
+from src.utils.logger import setup_logger
 
-# Cargar variables de entorno desde .env
-load_dotenv()
+logger = setup_logger("MainOrchestrator")
 
-def connect_to_oracle():
-    """
-    Establece una conexión con la base de datos Oracle.
-    Asegúrate de configurar las variables de entorno en un archivo .env
-    """
-    user = os.getenv("DB_USER")
-    password = os.getenv("DB_PASSWORD")
-    dsn = os.getenv("DB_DSN")
+def main():
+    """Punto de entrada principal para el monitor de rendimiento."""
+    logger.info("🚀 Iniciando monitor de rendimiento DB Oracle...")
+    
+    db_manager = OracleConnectionManager()
+    conn = db_manager.connect()
+
+    if not conn:
+        logger.error("No se pudo iniciar el monitoreo debido a fallas en la conexión.")
+        return
 
     try:
-        # En modo Thin (no requiere Instant Client)
-        connection = oracledb.connect(
-            user=user,
-            password=password,
-            dsn=dsn
-        )
-        print("✅ Conexión exitosa a Oracle Database")
-        return connection
-    except oracledb.Error as e:
-        print(f"❌ Error al conectar: {e}")
-        return None
-
-def execute_plsql_procedure(connection):
-    """
-    Ejemplo de cómo llamar a un procedimiento almacenado PL/SQL
-    """
-    if connection:
-        cursor = connection.cursor()
-        try:
-            # Ejemplo: Llamada a un procedimiento con parámetros
-            # cursor.callproc("MI_PROCEDIMIENTO", [param1, param2])
-            print("ℹ️ Listo para ejecutar procedimientos PL/SQL")
-        finally:
-            cursor.close()
+        detector = DeadlockDetector(conn)
+        
+        # Simulación de un loop de monitoreo
+        # En producción, esto podría ser un proceso daemon o una tarea programada
+        iterations = 1
+        for i in range(iterations):
+            logger.info(f"--- Ciclo de Monitoreo {i+1} ---")
+            detector.report_deadlocks()
+            # time.sleep(10) # Frecuencia de chequeo
+            
+    except KeyboardInterrupt:
+        logger.info("Monitor detenido por el usuario.")
+    finally:
+        db_manager.close()
+        logger.info("Ejecución finalizada.")
 
 if __name__ == "__main__":
-    conn = connect_to_oracle()
-    if conn:
-        execute_plsql_procedure(conn)
-        conn.close()
+    main()
