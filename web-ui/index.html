@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Oracle Monitor — Database Performance Dashboard</title>
+  <meta name="description" content="Real-time Oracle deadlock and blocking session monitor." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⬡</text></svg>" />
+</head>
+<body>
+
+  <!-- ── Animated background ───────────────────────────────────────────── -->
+  <div class="bg-canvas" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- ── App shell ─────────────────────────────────────────────────────── -->
+  <div class="app">
+
+    <!-- HEADER -->
+    <header class="header glass" role="banner">
+      <div class="header-brand">
+        <span class="brand-icon" aria-hidden="true">⬡</span>
+        <div>
+          <h1 class="brand-name">Oracle Monitor</h1>
+          <span class="brand-sub">Database Performance Dashboard</span>
+        </div>
+      </div>
+      <div class="header-meta">
+        <div class="live-badge" role="status" aria-label="Monitoreo activo en tiempo real">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          LIVE
+        </div>
+        <div class="last-updated-label" aria-live="polite">
+          Última actualización
+          <span id="last-updated">—</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ALERT BANNER -->
+    <div
+      id="alert-banner"
+      class="alert-banner"
+      role="alert"
+      aria-live="assertive"
+      hidden
+    >
+      <span class="alert-icon" aria-hidden="true">⚠</span>
+      <div class="alert-text">
+        <p class="alert-title" id="alert-title">Interbloqueos detectados</p>
+        <p class="alert-sub"   id="alert-sub">Intervención recomendada.</p>
+      </div>
+    </div>
+
+    <!-- STATS GRID -->
+    <div class="stats-grid" role="region" aria-label="Indicadores de estado">
+
+      <!-- DB Health -->
+      <div id="card-health" class="stat-card glass" aria-label="Estado de la conexión Oracle">
+        <div class="stat-icon" aria-hidden="true">🗄</div>
+        <div class="stat-body">
+          <span class="stat-label">Conexión Oracle</span>
+          <span class="stat-value" id="health-value">
+            <span class="status-dot status-dot--loading"></span>Verificando…
+          </span>
+        </div>
+      </div>
+
+      <!-- Active Deadlocks -->
+      <div id="card-deadlocks" class="stat-card glass stat-card--cyan" aria-label="Bloqueos activos">
+        <div class="stat-icon" aria-hidden="true">🔒</div>
+        <div class="stat-body">
+          <span class="stat-label">Bloqueos Activos</span>
+          <span class="stat-value stat-value--cyan" id="deadlock-count">—</span>
+        </div>
+      </div>
+
+      <!-- Countdown -->
+      <div class="stat-card glass stat-card--cyan" aria-label="Tiempo hasta próxima consulta">
+        <div class="stat-icon" aria-hidden="true">
+          <!-- SVG countdown ring -->
+          <div class="countdown-ring" aria-hidden="true">
+            <svg viewBox="0 0 36 36">
+              <circle class="countdown-ring__bg" cx="18" cy="18" r="16"/>
+              <circle
+                id="countdown-bar"
+                class="countdown-ring__bar"
+                cx="18" cy="18" r="16"
+                style="stroke-dasharray: 100.53; stroke-dashoffset: 0;"
+              />
+            </svg>
+            <span class="countdown-ring__label" id="countdown-label">10s</span>
+          </div>
+        </div>
+        <div class="stat-body">
+          <span class="stat-label">Próximo Refresco</span>
+          <span class="stat-value stat-value--cyan" id="next-refresh" style="font-size:var(--text-base);color:var(--clr-text-sub)">
+            Cada 10 segundos
+          </span>
+        </div>
+      </div>
+
+      <!-- Total Queries -->
+      <div class="stat-card glass" aria-label="Total de consultas realizadas">
+        <div class="stat-icon" aria-hidden="true">📊</div>
+        <div class="stat-body">
+          <span class="stat-label">Ciclos Ejecutados</span>
+          <span class="stat-value" id="total-queries">0</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- DEADLOCKS PANEL -->
+    <section
+      id="deadlocks-panel"
+      class="panel glass"
+      aria-label="Sesiones bloqueantes activas"
+    >
+      <div class="panel-header">
+        <h2 class="panel-title">
+          <span aria-hidden="true" style="margin-right:var(--sp-2)">🔗</span>
+          Sesiones Bloqueantes
+        </h2>
+        <button
+          id="btn-refresh"
+          class="btn-refresh"
+          aria-label="Actualizar datos ahora"
+          type="button"
+        >
+          <span class="refresh-icon" aria-hidden="true">↻</span>
+          Actualizar
+        </button>
+      </div>
+
+      <div class="deadlock-table-wrap">
+        <table class="deadlock-table" role="grid">
+          <thead>
+            <tr>
+              <th scope="col">SID Bloqueante</th>
+              <th scope="col">Usuario Origen</th>
+              <th scope="col" aria-hidden="true"></th>
+              <th scope="col">SID Bloqueado</th>
+              <th scope="col">Usuario Afectado</th>
+              <th scope="col">Tipo de Lock</th>
+              <th scope="col">Modo Sostenido</th>
+              <th scope="col">Modo Solicitado</th>
+            </tr>
+          </thead>
+          <tbody id="deadlocks-body">
+            <!-- Populated by ui.js -->
+            <tr>
+              <td colspan="8">
+                <div class="empty-state">
+                  <div class="empty-icon">🛡</div>
+                  <p class="empty-title">Sin interbloqueos activos</p>
+                  <p class="empty-sub">
+                    Todas las sesiones de Oracle operan con normalidad.<br>
+                    El monitor actualiza automáticamente cada 10 segundos.
+                  </p>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer" role="contentinfo">
+      <span>Oracle Deadlock Monitor</span>
+      <span class="footer-dot" aria-hidden="true"></span>
+      <span>FastAPI + python-oracledb</span>
+      <span class="footer-dot" aria-hidden="true"></span>
+      <span>v1.0.0</span>
+    </footer>
+
+  </div><!-- /.app -->
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

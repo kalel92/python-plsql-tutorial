@@ -1,0 +1,146 @@
+/* ─────────────────────────────────────────────────────────
+   KEYFRAMES
+   ───────────────────────────────────────────────────────── */
+
+/* Background orbs */
+@keyframes drift-1 {
+  0%,100% { transform: translate(0, 0) scale(1); }
+  33%      { transform: translate(60px, 80px) scale(1.08); }
+  66%      { transform: translate(-40px, 40px) scale(0.95); }
+}
+
+@keyframes drift-2 {
+  0%,100% { transform: translate(0, 0) scale(1); }
+  50%      { transform: translate(-80px, -60px) scale(1.1); }
+}
+
+@keyframes drift-3 {
+  0%,100% { transform: translate(0, 0); }
+  40%      { transform: translate(-60px, 40px); }
+  75%      { transform: translate(40px, -40px); }
+}
+
+/* Entry animations */
+@keyframes slide-down {
+  from { opacity: 0; transform: translateY(-16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes row-in {
+  from { opacity: 0; transform: translateX(-8px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes alert-in {
+  from { opacity: 0; transform: translateY(-8px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Pulse ring (live dot) */
+@keyframes pulse-ring {
+  0%   { box-shadow: 0 0 0 0 rgba(0 232 135 / 0.6); }
+  70%  { box-shadow: 0 0 0 8px rgba(0 232 135 / 0); }
+  100% { box-shadow: 0 0 0 0 rgba(0 232 135 / 0); }
+}
+
+/* Alert shake */
+@keyframes shake {
+  0%,100% { transform: translateX(0); }
+  20%      { transform: translateX(-4px) rotate(-3deg); }
+  40%      { transform: translateX(4px) rotate(3deg); }
+  60%      { transform: translateX(-3px); }
+  80%      { transform: translateX(3px); }
+}
+
+/* Shimmer (loading skeleton) */
+@keyframes shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Float (empty state icon) */
+@keyframes float {
+  0%,100% { transform: translateY(0); }
+  50%      { transform: translateY(-10px); }
+}
+
+/* Spin (refresh button) */
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* Number pop (count change) */
+@keyframes value-pop {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.18); }
+  100% { transform: scale(1); }
+}
+
+.value-pop {
+  animation: value-pop 0.4s var(--ease-spring);
+}
+
+/* Alert flash (red border when deadlocks appear) */
+@keyframes alert-flash {
+  0%,100% { box-shadow: var(--glass-shadow); }
+  50%      { box-shadow: var(--glass-shadow), 0 0 40px rgba(255 59 107 / 0.3); }
+}
+
+.panel--alert {
+  animation: alert-flash 1.5s ease-in-out 3;
+  border-color: rgba(255 59 107 / 0.3);
+}
+
+/* Health status indicator dot */
+@keyframes status-blink {
+  0%,100% { opacity: 1; }
+  50%      { opacity: 0.3; }
+}
+
+.status-dot {
+  display: inline-block;
+  width: 9px; height: 9px;
+  border-radius: 50%;
+  margin-right: var(--sp-2);
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+.status-dot--connected {
+  background: var(--clr-green);
+  box-shadow: 0 0 8px var(--clr-green-glow);
+}
+
+.status-dot--disconnected {
+  background: var(--clr-red);
+  box-shadow: 0 0 8px var(--clr-red-glow);
+  animation: status-blink 1.2s ease-in-out infinite;
+}
+
+.status-dot--loading {
+  background: var(--clr-amber);
+  box-shadow: 0 0 8px rgba(255 184 48 / 0.4);
+  animation: status-blink 0.8s ease-in-out infinite;
+}
+
+/* Scan line overlay (subtle CRT effect on header) */
+.header::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(255 255 255 / 0.008) 2px,
+    rgba(255 255 255 / 0.008) 4px
+  );
+  pointer-events: none;
+  border-radius: inherit;
+}

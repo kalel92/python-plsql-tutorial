@@ -1,0 +1,50 @@
+appId: com.oraclemonitor.desktop
+productName: Oracle Monitor
+copyright: Copyright © 2026
+
+# ── Output ────────────────────────────────────────────────────────────────
+directories:
+  output: dist
+  buildResources: assets
+
+# ── App files ─────────────────────────────────────────────────────────────
+files:
+  - src/**/*
+
+# Ship the compiled web-ui alongside the app binary
+extraResources:
+  - from: ../web-ui/dist
+    to: web-ui-dist
+    filter:
+      - "**/*"
+
+# ── Windows ───────────────────────────────────────────────────────────────
+win:
+  icon: assets/icon.ico
+  target:
+    - target: nsis
+      arch: [x64]
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Oracle Monitor
+
+# ── macOS ─────────────────────────────────────────────────────────────────
+mac:
+  icon: assets/icon.icns
+  category: public.app-category.utilities
+  target:
+    - target: dmg
+      arch: [x64, arm64]
+
+# ── Linux ─────────────────────────────────────────────────────────────────
+linux:
+  icon: assets/icon.png
+  category: Utility
+  target:
+    - target: AppImage
+      arch: [x64]

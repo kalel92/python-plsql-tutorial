@@ -1,0 +1,12 @@
+# Web framework
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+
+# Oracle driver
+python-oracledb>=2.0.0
+
+# Validation & serialization (FastAPI dependency)
+pydantic>=2.7.0
+
+# Environment variables
+python-dotenv>=1.0.0

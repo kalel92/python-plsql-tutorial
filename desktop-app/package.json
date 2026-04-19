@@ -1,0 +1,20 @@
+{
+  "name": "oracle-monitor-desktop",
+  "version": "1.0.0",
+  "description": "Oracle Database Monitor — Desktop Application",
+  "main": "src/main.js",
+  "scripts": {
+    "start":       "electron .",
+    "dev":         "cross-env NODE_ENV=development electron .",
+    "build:ui":    "cd ../web-ui && npm run build",
+    "build:win":   "npm run build:ui && electron-builder --win --x64",
+    "build:mac":   "npm run build:ui && electron-builder --mac",
+    "build:linux": "npm run build:ui && electron-builder --linux",
+    "pack":        "npm run build:ui && electron-builder --dir"
+  },
+  "devDependencies": {
+    "cross-env":        "^7.0.3",
+    "electron":         "^33.3.1",
+    "electron-builder": "^25.1.8"
+  }
+}
